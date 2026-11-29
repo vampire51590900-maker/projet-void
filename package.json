@@ -1,0 +1,21 @@
+{
+  "name": "project-void",
+  "version": "0.1.0",
+  "private": true,
+  "description": "PROJECT: VOID — 2D stealth horror (Android via Capacitor)",
+  "scripts": {
+    "dev": "npx http-server www -c-1 -p 8080",
+    "android:init": "node scripts/android-setup.js",
+    "android:sync": "npx cap sync android",
+    "android:apk": "node scripts/build-apk.js",
+    "android:run": "npx cap run android",
+    "android:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "latest",
+    "@capacitor/core": "latest"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "latest"
+  }
+}
