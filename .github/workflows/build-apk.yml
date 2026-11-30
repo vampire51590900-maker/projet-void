@@ -11,6 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unzip game
+        run: |
+          unzip -q project-void.zip
+          ls project-void
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -20,15 +25,30 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Install dependencies
-        run: npm install
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Create Android project (landscape + fullscreen)
-        run: node scripts/android-setup.js
+      - name: Generate Persian voice (optional)
+        continue-on-error: true
+        run: |
+          pip install edge-tts
+          python project-void/tools/make_voice.py project-void/www/assets/voice
+          ls -la project-void/www/assets/voice
+
+      - name: Install dependencies
+        run: |
+          cd project-void
+          npm install
+
+      - name: Create Android project
+        run: |
+          cd project-void
+          node scripts/android-setup.js
 
       - name: Build debug APK
-        working-directory: android
         run: |
+          cd project-void/android
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -36,7 +56,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: project-void-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: project-void/android/app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload voice files (optional)
         if: always()
